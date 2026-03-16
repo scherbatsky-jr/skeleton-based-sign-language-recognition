@@ -1,0 +1,76 @@
+data:
+  force_recompute_bones_after_aug: true
+  annotation_file: gcn/jsons/wlasl_100_filtered.json
+  keypoint_dir: gcn/keypoints/WLASL_keypoints
+  bone_dir: gcn/keypoints/WLASL_bones
+  num_classes: 100
+  num_joints: 75
+  num_bones: 77
+  in_channels: 3
+  max_len: 128
+  # stream mode used by training/evaluation (joint_bone, joint, bone)
+  stream: bone
+
+model:
+  gcn:
+    block_channels: [64, 64, 128, 128]
+    temporal_kernel_size: 9
+    dropout: 0.1
+  transformer:
+    hidden_dim: 128
+    num_heads: 8
+    num_layers: 6
+    dropout: 0.1
+
+training:
+  from_scratch: false
+  experiment_name: 'New_WLASL_Bone_111'
+  # lsa64_backbone_ckpt: ''
+  lsa64_backbone_ckpt: 'gcn/checkpoints/New_LSA64_best_backbone.pth'
+  batch_size: 16
+  fine_tune_epochs: 200
+  backbone_lr: 1.0e-4
+  head_lr: 1.0e-3
+  weight_decay: 0.0001
+  lr_scheduler_step: 30
+  lr_scheduler_gamma: 0.7
+  use_amp: false
+  checkpoint_path: gcn/checkpoints
+
+  # prototype-aware training
+  lambda_proto_kd: 0.2           # strength of distillation from prototypes to head
+  proto_kd_temperature: 1.0      # temperature for KD (usually 1.0)
+  lambda_center: 0.01            # strength of center-pull (align to class mean)
+  proto_bank_momentum: 0.1      # EMA update for prototypes during training
+
+  # optional cosine classifier aligned with prototype geometry
+  cosine_head: false             # set true to try cosine head
+  cosine_head_scale: 16.0
+
+  # Reproducibility / thesis artifacts
+  seed: 123
+  output_root: runs
+  save_confusion_matrix: true
+  save_per_class_csv: true
+  save_split_indices: false
+  topk: [1, 3, 5]
+
+evaluation:
+  batch_size: 32
+  prototype_metric: cosine
+  save_head_probs: true
+  save_head_confusion: true
+  save_head_per_class: true
+
+  # Episodic few-shot evaluation (support=train, query=test)
+  run_episodic: false
+  # Set this only when using --eval_only
+  bundle_path: 'runs/wlasl_experiments/New_WLASL_JointBone_102_mode-full_stream-joint_bone_seed-123_20260112_034109/New_WLASL_JointBone_102_WLASL_full_transfer_bundle.pt'
+  episodic:
+    shots_list: [1, 3, 5]
+    episodes: 50
+    queries_per_class: 1
+    metric: euclidean
+    seed: 123
+
+results_csv: results/New_WLASL.csv

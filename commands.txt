@@ -1,0 +1,23 @@
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full
+# or
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode partial --partial_layers 1
+# or
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode frozen --linear_probe
+
+
+python gcn/lsa_experiment.py --config gcn/configs/lsa64.yml --stream joint
+python gcn/lsa_experiment.py --config gcn/configs/lsa64.yml --stream bone
+python gcn/lsa_experiment.py --config gcn/configs/lsa64.yml --stream joint_bone
+
+
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode frozen
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode partial --partial_layers 1
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream joint
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream bone
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream joint_bone
+
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream joint_bone --from_scratch
+
+--lambda_kd 0.0
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream joint_bone --lambda_kd 0.0 --lambda_center 0.0 --no_proto_update
+python gcn/wlasl_topk.py --config gcn/configs/wlasl.yml --mode full --stream joint_bone

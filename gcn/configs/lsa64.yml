@@ -1,0 +1,84 @@
+# Dataset and Paths
+data:
+  # Path to the main WLASL JSON annotation file
+  annotation_file: 'gcn/jsons/LSA64.json'
+  # Directory where pre-processed joint keypoints are stored
+  keypoint_dir: 'gcn/keypoints/LSA_keypoints/'
+  # Directory where pre-processed bone stream keypoints are stored
+  bone_dir: 'gcn/keypoints/LSA_bones/'
+  # Number of classes to use (e.g., 100 for WLASL-100)
+  num_classes: 64
+  # Number of keypoints/vertices in the skeleton graph (MediaPipe Holistic)
+  num_joints: 75 # 33 pose + 21 per hand = 75
+  num_bones: 77
+  # Number of input channels per joint (e.g., x, y, confidence)
+  in_channels: 3
+  # Max sequence length for padding/truncation
+  max_len: 128
+  # Stream mode used by the experiment script (joint_bone, joint, bone)
+  stream: joint_bone
+
+# Model Architecture
+model:
+  # GCN Backbone settings
+  gcn:
+    # Channels for each GCN block
+    block_channels: [64, 64, 128, 128]
+    # Temporal kernel size for GCN blocks
+    temporal_kernel_size: 9
+    # Dropout rate for GCN blocks
+    dropout: 0.1
+  
+  # Transformer Encoder settings
+  transformer:
+    # Hidden dimension (must match the last GCN block channel)
+    hidden_dim: 128
+    # Number of attention heads
+    num_heads: 8
+    # Number of encoder layers
+    num_layers: 6
+    # Dropout rate for Transformer
+    dropout: 0.1
+
+# Training Hyperparameters
+training:
+  # Number of epochs to train for
+  epochs: 100
+  # Batch size
+  batch_size: 16
+  # Initial learning rate
+  learning_rate: 0.0001
+  # Weight decay for AdamW optimizer
+  weight_decay: 0.01
+  # Learning rate scheduler step size (in epochs)
+  lr_scheduler_step: 20
+  # Learning rate scheduler gamma (multiplicative factor)
+  lr_scheduler_gamma: 0.1
+  # Path to save model checkpoints
+  checkpoint_path: 'gcn/checkpoints/'
+  # Name for the experiment run (used for checkpoint file)
+  experiment_name: 'New_LSA64'
+  # Patience for validation accuracy
+  patience: 10
+
+  # Reproducibility
+  seed: 123
+
+  # Mixed precision (only active on CUDA)
+  amp: true
+
+  # Where to write thesis-ready run artifacts (metrics.json, confusion_matrix.png, etc.)
+  output_root: 'runs'
+
+  # Artifact toggles consumed by lsa_experiment.py
+  save_confusion_matrix: true
+  save_per_class_csv: true
+  save_split_indices: true
+
+  # Evaluation settings
+  topk: [1, 5]
+
+# Evaluation
+evaluation:
+  # Batch size for validation and testing
+  batch_size: 32
